@@ -63,15 +63,19 @@ jobs:
         run: |
           set -euo pipefail
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          "$tools/apksigner" verify --print-certs "$STABLE" > signer.txt
+          sha256sum "$STABLE"
+          "$tools/apksigner" verify --print-certs --print-certs-pem "$STABLE" > signer.txt
+          # Hash the certificate bytes, independent of the SDK's human-readable labels.
+          [[ $(grep -c '^-----BEGIN CERTIFICATE-----' signer.txt) == 1 ]] ||
+            { echo "::error::Expected one signing certificate"; exit 1; }
+          actual=$(openssl x509 -in signer.txt -outform DER | sha256sum | cut -d' ' -f1)
           fingerprint=ab8abc1b3dc855c8591735f57a845467575e2cd86bc9ab479f8c530be47ab2fd
-          grep -Fqx "Signer #1 certificate SHA-256 digest: $fingerprint" signer.txt ||
-            { echo "::error::Unexpected APK signing certificate"; exit 1; }
-          "$tools/aapt" dump badging "$STABLE" > badging.txt
+          [[ "$actual" == "$fingerprint" ]] ||
+            { echo "::error::Unexpected signing certificate SHA-256 $actual"; exit 1; }
+          "$tools/aapt2" dump badging "$STABLE" > badging.txt
           package=$(grep '^package: ' badging.txt)
           [[ "$package" == "package: name='dev.pad.wallcenter' "* && "$package" == *" versionName='${TAG#v}'"* ]] ||
             { echo "::error::APK package or version does not match $TAG"; exit 1; }
-          sha256sum "$STABLE"
 
       - name: Attach missing asset and verify the public download
         shell: bash
