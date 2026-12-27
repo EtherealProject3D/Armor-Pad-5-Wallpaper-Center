@@ -1,0 +1,24 @@
+# Local Android build products
+/build/
+/sdk/
+/android-35/
+*.apk
+*.idsig
+*.aab
+*.class
+*.dex
+*.jar
+*.zip
+local.properties
+.gradle/
+.idea/
+
+# Local signing files
+*.jks
+*.p12
+*.keystore
+*.pem
+*.key
+signing-pass.txt
+key.properties
+.env
