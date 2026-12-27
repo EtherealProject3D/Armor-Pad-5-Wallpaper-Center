@@ -9,9 +9,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest">Download the latest release</a></strong>
-  <br>
-  Choose the <code>.apk</code> file under <strong>Assets</strong>.
+  <strong><a href="https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest/download/ArmorPad5Wallpaper.apk">Download the latest APK</a></strong>
+  &nbsp; · &nbsp; <a href="https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest">Release notes</a>
 </p>
 
 **Check your firmware before installing.** This community-built app supports the **Ulefone Armor Pad 5 Pro** running **Android 15** with build **`GQ8000BF3_NEEA_V13`**. Check *Settings → About tablet* for the build number. Use the tablet’s owner profile and its standard 1200 × 1920 display resolution.
@@ -26,9 +25,11 @@
 
 **Wallpaper Center** is now **Armor Pad 5 Wallpaper**. The new blue icon and dark interface accompany a layout that moves the controls beside the previews in landscape. You can try the included [mountain scene](app/res/drawable-nodpi/ridgeline.png) or choose your own image. The confirmation dialog tells you which image and screens you’re about to change.
 
+<!-- For each new release, attach the signed APK as ArmorPad5Wallpaper.apk before marking it latest. -->
+
 ## Install or update
 
-1. On your tablet, open the [latest GitHub release](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest). Under **Assets**, tap the `.apk` file, then open it when the download finishes.
+1. On your tablet, [download the latest APK](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest/download/ArmorPad5Wallpaper.apk) and open `ArmorPad5Wallpaper.apk` when the download finishes.
 2. Tap **Install** or **Update**. If Android prompts you to allow installation from your browser or file manager, you can turn that permission off again afterward.
 3. Open **Armor Pad 5 Wallpaper**. If you installed [v0.1](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/tree/v0.1) from this repository, v0.2 updates it in place. Both versions use the same package and signing key. [View the v0.2 APK checksum](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/blob/v0.2/downloads/SHA256SUMS.txt).
 
