@@ -1,0 +1,103 @@
+name: Attach signed APK
+
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag, including drafts (for example v0.2)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-apk-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  attach:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      STABLE: ArmorPad5Wallpaper.apk
+    steps:
+      - name: Find the signed build for this release
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v?[0-9]+([.][0-9]+)*([-+][A-Za-z0-9._-]+)?$ ]] ||
+            { echo "::error::Expected a version tag such as v0.3"; exit 1; }
+          # Listing releases also finds drafts, unlike the public tag endpoint.
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" |
+            jq -se --arg tag "$TAG" '
+              [.[][] | select(.tag_name == $tag)] |
+              if length == 1 then .[0] else error("Expected one release for " + $tag) end
+            ' > release.json
+          versioned="ArmorPad5Wallpaper-v${TAG#v}.apk"
+          # Prefer a versioned attachment, then another unambiguous signed APK.
+          asset=$(jq -r --arg versioned "$versioned" --arg stable "$STABLE" '
+            [.assets[] | select(.state == "uploaded" and (.name | endswith(".apk")))] as $all |
+            [$all[] | select(.name != $stable)] as $others |
+            ([$all[] | select(.name == $versioned)][0] //
+              (if ($others|length) == 1 then $others[0] else null end) //
+              [$all[] | select(.name == $stable)][0]) | .id // empty
+          ' release.json)
+          if [[ -n "$asset" ]]; then
+            gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$asset" > "$STABLE"
+          else
+            # Read the tag, never a potentially newer build on main.
+            ref=$(jq -rn --arg tag "$TAG" '$tag | @uri')
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GH_REPO/contents/downloads/$versioned?ref=$ref" > "$STABLE" ||
+              { echo "::error::Attach $versioned to the release or include it in the tag under downloads/."; exit 1; }
+          fi
+
+      - name: Check Android package, version and release signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs "$STABLE" > signer.txt
+          fingerprint=ab8abc1b3dc855c8591735f57a845467575e2cd86bc9ab479f8c530be47ab2fd
+          grep -Fqx "Signer #1 certificate SHA-256 digest: $fingerprint" signer.txt ||
+            { echo "::error::Unexpected APK signing certificate"; exit 1; }
+          "$tools/aapt" dump badging "$STABLE" > badging.txt
+          package=$(grep '^package: ' badging.txt)
+          [[ "$package" == "package: name='dev.pad.wallcenter' "* && "$package" == *" versionName='${TAG#v}'"* ]] ||
+            { echo "::error::APK package or version does not match $TAG"; exit 1; }
+          sha256sum "$STABLE"
+
+      - name: Attach missing asset and verify the public download
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GH_REPO/releases"
+          id=$(jq -er '.id' release.json)
+          existing=$(jq -r --arg name "$STABLE" '.assets[] | select(.name == $name) | .id' release.json)
+          if [[ -z "$existing" ]]; then
+            # Do not delete or overwrite an existing release asset.
+            curl --fail-with-body --silent --show-error \
+              -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/vnd.android.package-archive' \
+              --data-binary "@$STABLE" "https://uploads.github.com/$repo/$id/assets?name=$STABLE" > uploaded.json
+            existing=$(jq -er 'select(.state == "uploaded") | .id' uploaded.json)
+          fi
+          gh api -H 'Accept: application/octet-stream' "$repo/assets/$existing" > attached.apk
+          cmp "$STABLE" attached.apk ||
+            { echo "::error::Existing asset differs from the verified build. No file was replaced."; exit 1; }
+          if jq -e '.draft or .prerelease' release.json > /dev/null; then
+            echo "Verified $STABLE on $TAG. Skipping the public latest link for a draft or prerelease."
+            exit 0
+          fi
+          latest=$(gh api "$repo/latest" --jq '.id')
+          if [[ "$id" == "$latest" ]]; then
+            curl --fail --silent --show-error --location --retry 5 --retry-all-errors \
+              "https://github.com/$GH_REPO/releases/latest/download/$STABLE" -o public.apk
+            cmp "$STABLE" public.apk
+            echo "Verified the README download for $TAG."
+          fi

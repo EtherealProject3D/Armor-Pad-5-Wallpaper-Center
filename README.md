@@ -25,8 +25,6 @@
 
 **Wallpaper Center** is now **Armor Pad 5 Wallpaper**. The new blue icon and dark interface accompany a layout that moves the controls beside the previews in landscape. You can try the included [mountain scene](app/res/drawable-nodpi/ridgeline.png) or choose your own image. The confirmation dialog tells you which image and screens you’re about to change.
 
-<!-- For each new release, attach the signed APK as ArmorPad5Wallpaper.apk before marking it latest. -->
-
 ## Install or update
 
 1. On your tablet, [download the latest APK](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest/download/ArmorPad5Wallpaper.apk) and open `ArmorPad5Wallpaper.apk` when the download finishes.
@@ -52,4 +50,6 @@ The app requests only `android.permission.SET_WALLPAPER`. Android’s document p
 
 We verified the v0.2 in-place update and both layouts on an Armor Pad 5 Pro. The screenshots above came from that tablet. The unchanged crop code was tested in v0.1 using a 1920 × 1920 PNG on **Both screens**. The wallpaper stayed centered in portrait and landscape after the app stopped. Separate home and lock changes, non-square images, and persistence across a reboot still need device testing.
 
-See [Building the app](BUILDING.md) for the Windows build steps and crop coordinates. When [reporting a problem](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/issues), include your build number, launcher, image dimensions, and screen selection. Please omit device serial numbers and private images.
+See [Building the app](BUILDING.md) for the Windows build steps and crop coordinates. The [release workflow](BUILDING.md#release-downloads) attaches the signed APK under the same filename for every version.
+
+When [reporting a problem](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/issues), include your build number, launcher, image dimensions, and screen selection. Please omit device serial numbers and private images.
