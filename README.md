@@ -9,8 +9,9 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/raw/refs/tags/v0.2/downloads/ArmorPad5Wallpaper-v0.2.apk">Download the signed APK · v0.2 · 593 KiB</a></strong>
-  &nbsp; · &nbsp; <a href="downloads/SHA256SUMS.txt">SHA-256 checksum</a>
+  <strong><a href="https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest">Download the latest release</a></strong>
+  <br>
+  Choose the <code>.apk</code> file under <strong>Assets</strong>.
 </p>
 
 **Check your firmware before installing.** This community-built app supports the **Ulefone Armor Pad 5 Pro** running **Android 15** with build **`GQ8000BF3_NEEA_V13`**. Check *Settings → About tablet* for the build number. Use the tablet’s owner profile and its standard 1200 × 1920 display resolution.
@@ -27,9 +28,9 @@
 
 ## Install or update
 
-1. [Download ArmorPad5Wallpaper-v0.2.apk](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/raw/refs/tags/v0.2/downloads/ArmorPad5Wallpaper-v0.2.apk) on your tablet and open the file.
+1. On your tablet, open the [latest GitHub release](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest). Under **Assets**, tap the `.apk` file, then open it when the download finishes.
 2. Tap **Install** or **Update**. If Android prompts you to allow installation from your browser or file manager, you can turn that permission off again afterward.
-3. Open **Armor Pad 5 Wallpaper**. If you installed [v0.1](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/tree/v0.1) from this repository, v0.2 updates it in place. Both versions use the same package and signing key.
+3. Open **Armor Pad 5 Wallpaper**. If you installed [v0.1](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/tree/v0.1) from this repository, v0.2 updates it in place. Both versions use the same package and signing key. [View the v0.2 APK checksum](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/blob/v0.2/downloads/SHA256SUMS.txt).
 
 ## Set a wallpaper
 
