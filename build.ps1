@@ -23,9 +23,9 @@ Push-Location $temp
 try {
     & "$BuildTools/aapt2.exe" compile --dir "$src/res" -o resources.zip
     Confirm-ToolExit
-    & "$BuildTools/aapt2.exe" link -o base.apk --manifest "$src/AndroidManifest.xml" -I $PlatformJar resources.zip
+    & "$BuildTools/aapt2.exe" link --java . -o base.apk --manifest "$src/AndroidManifest.xml" -I $PlatformJar resources.zip
     Confirm-ToolExit
-    javac --release 11 -encoding UTF-8 -classpath $PlatformJar -d classes "$src/Main.java" "$src/NativeCrop.java"
+    javac --release 11 -encoding UTF-8 -classpath $PlatformJar -d classes "$src/Main.java" "$src/NativeCrop.java" "dev/pad/wallcenter/R.java"
     Confirm-ToolExit
     jar cf input.jar -C classes .
     Confirm-ToolExit
@@ -33,17 +33,17 @@ try {
     Confirm-ToolExit
     jar uf base.apk classes.dex
     Confirm-ToolExit
-    & "$BuildTools/zipalign.exe" -f -p 4 base.apk "$out/WallpaperCenter-unsigned.apk"
+    & "$BuildTools/zipalign.exe" -f -p 4 base.apk "$out/ArmorPad5Wallpaper-unsigned.apk"
     Confirm-ToolExit
     if ($Keystore) {
         $signer = "$BuildTools/lib/apksigner.jar"
-        java -jar $signer sign --ks $Keystore --ks-key-alias $KeyAlias --v4-signing-enabled false --out "$out/WallpaperCenter.apk" "$out/WallpaperCenter-unsigned.apk"
+        java -jar $signer sign --ks $Keystore --ks-key-alias $KeyAlias --v4-signing-enabled false --out "$out/ArmorPad5Wallpaper.apk" "$out/ArmorPad5Wallpaper-unsigned.apk"
         Confirm-ToolExit
-        java -jar $signer verify --verbose "$out/WallpaperCenter.apk"
+        java -jar $signer verify --verbose "$out/ArmorPad5Wallpaper.apk"
         Confirm-ToolExit
-        Get-FileHash -Algorithm SHA256 -LiteralPath "$out/WallpaperCenter.apk"
+        Get-FileHash -Algorithm SHA256 -LiteralPath "$out/ArmorPad5Wallpaper.apk"
     } else {
-        Write-Output "Unsigned build at $out/WallpaperCenter-unsigned.apk"
+        Write-Output "Unsigned build at $out/ArmorPad5Wallpaper-unsigned.apk"
     }
 } finally {
     Pop-Location

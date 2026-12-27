@@ -1,4 +1,4 @@
-# Building Wallpaper Center 0.1
+# Building Armor Pad 5 Wallpaper 0.2
 
 The application has no third-party runtime dependencies. It uses Java and Android SDK tools directly. The Windows build script expects PowerShell and a JDK with `java`, `javac`, `jar` and `keytool` on PATH. The tested JDK was 25 and the Java source target is 11.
 
@@ -18,7 +18,7 @@ $tools = @{
 ./build.ps1 @tools
 ```
 
-This produces `build/WallpaperCenter-unsigned.apk`. Android requires a signature before installation. The packaged APK in `downloads/` is already signed.
+This produces `build/ArmorPad5Wallpaper-unsigned.apk`. Android requires a signature before installation.
 
 ## Sign your own build
 
@@ -30,7 +30,7 @@ keytool -genkeypair -storetype PKCS12 -keystore $key -alias center -keyalg RSA -
 ./build.ps1 @tools -Keystore $key -KeyAlias center
 ```
 
-Enter passwords at the prompts. Keep the key and its password private. The signed build appears in `build/WallpaperCenter.apk`. Android requires the same signing key for in-place updates. A locally generated key cannot update the distributed APK.
+Enter passwords at the prompts. Keep the key and its password private. The signed build appears in `build/ArmorPad5Wallpaper.apk`. Android requires the same signing key for in-place updates. A locally generated key cannot update the distributed APK.
 
 ## How the app centers the image
 
