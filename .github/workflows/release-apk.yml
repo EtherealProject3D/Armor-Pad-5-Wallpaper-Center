@@ -28,6 +28,7 @@ jobs:
       STABLE: ArmorPad5Wallpaper.apk
     steps:
       - name: Find the signed build for this release
+        id: find
         shell: bash
         run: |
           set -euo pipefail
@@ -52,13 +53,19 @@ jobs:
             gh api -H 'Accept: application/octet-stream' "repos/$GH_REPO/releases/assets/$asset" > "$STABLE"
           else
             # Read the tag, never a potentially newer build on main.
-            ref=$(jq -rn --arg tag "$TAG" '$tag | @uri')
-            gh api -H 'Accept: application/vnd.github.raw+json' \
-              "repos/$GH_REPO/contents/downloads/$versioned?ref=$ref" > "$STABLE" ||
-              { echo "::error::Attach $versioned to the release or include it in the tag under downloads/."; exit 1; }
+            url="https://raw.githubusercontent.com/$GH_REPO/refs/tags/$TAG/downloads/$versioned"
+            code=$(curl --silent --show-error --retry 3 -o "$STABLE" -w '%{http_code}' "$url")
+            if [[ "$code" == 404 ]]; then
+              echo "::warning::Waiting for local signing. Attach the signed APK and run Attach signed APK for $TAG."
+              echo "No signed APK yet. [Sign the Actions artifact locally]($GITHUB_SERVER_URL/$GH_REPO/blob/main/BUILDING.md#release-downloads), then attach it and run this workflow again." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            [[ "$code" == 200 ]] || { echo "::error::Tagged download returned HTTP $code"; exit 1; }
           fi
+          echo "ready=true" >> "$GITHUB_OUTPUT"
 
       - name: Check Android package, version and release signature
+        if: steps.find.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -78,6 +85,7 @@ jobs:
             { echo "::error::APK package or version does not match $TAG"; exit 1; }
 
       - name: Attach missing asset and verify the public download
+        if: steps.find.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail

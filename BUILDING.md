@@ -1,4 +1,4 @@
-# Building Armor Pad 5 Wallpaper 0.2
+# Building Armor Pad 5 Wallpaper
 
 The application has no third-party runtime dependencies. It uses Java and Android SDK tools directly. The Windows build script expects PowerShell and a JDK with `java`, `javac`, `jar` and `keytool` on PATH. The tested JDK was 25 and the Java source target is 11.
 
@@ -18,7 +18,7 @@ $tools = @{
 ./build.ps1 @tools
 ```
 
-This produces `build/ArmorPad5Wallpaper-unsigned.apk`. Android requires a signature before installation.
+This produces `build/ArmorPad5Wallpaper-unsigned.apk` using the manifest defaults. To match a release build, add the release version, for example `./build.ps1 @tools -VersionTag v0.3`. This produces `build/ArmorPad5Wallpaper-v0.3-unsigned.apk`. Android requires a signature before installation.
 
 ## Sign your own build
 
@@ -34,15 +34,34 @@ Enter passwords at the prompts. Keep the key and its password private. The signe
 
 ## Release downloads
 
-The README links to [ArmorPad5Wallpaper.apk on the latest release](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/releases/latest/download/ArmorPad5Wallpaper.apk). [Attach signed APK](.github/workflows/release-apk.yml) runs when you publish a release or promote a prerelease. It needs no additional repository secrets. Keep the signing key and password offline.
+[Build unsigned APK](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/actions/workflows/build-unsigned.yml) builds the tagged source when a release is published or a `v*` tag is pushed. It has read-only repository access and no signing credentials. The signing key and its password stay on the maintainer's computer.
 
-1. Build and sign the APK with the original release key. Use a tag matching the app's version name, for example `v0.3` for version `0.3`.
-2. Attach `ArmorPad5Wallpaper-v0.3.apk` to the release, or include it as `downloads/ArmorPad5Wallpaper-v0.3.apk` in the tagged commit as in v0.2. Substitute the new version in both places. The repository ignores APK files by default, so use `git add -f` for that exact file if you choose the tagged-commit option.
-3. Publish the release on GitHub. The workflow checks the package, version, and signing certificate before uploading the same bytes as `ArmorPad5Wallpaper.apk`. It compares the attachment and, for the latest stable release, the public download with the signed file.
+**Keep the public download working.** Only mark a release as latest after attaching the locally signed file named `ArmorPad5Wallpaper.apk`. Publishing a stable release without that file can break the README button until you add it.
 
-**To avoid a download gap**, save the release as a draft with the signed APK attached. Open [Actions → Attach signed APK](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/actions/workflows/release-apk.yml), choose **Run workflow** on `main`, and enter the draft's tag. Wait for a successful run before publishing. Otherwise the button may briefly return a 404 while the publish event is being processed.
+### Build before publishing
 
-Use the same manual run to repair an existing release after adding a missing APK. A matching attachment is reused. The workflow never overwrites a conflicting file or publishes a draft. It cannot build or sign a missing release binary. If another workflow publishes using GitHub's built-in token, explicitly dispatch this workflow too, since those releases do not trigger another release workflow.
+1. Push the intended version tag, or choose **Run workflow** under **Build unsigned APK**. For a manual run, select the source branch and enter the intended version, for example `v0.3`. Tag the same commit when you release.
+2. Open the completed run. Check the source commit, download the unsigned APK from the summary, and compare its SHA-256 with the summary. The artifact is retained for up to 30 days.
+3. Sign locally with the original release keystore. The following PowerShell example uses Android SDK Build Tools 35.0.0. Substitute the correct paths and version. Enter the password at the prompt.
+
+```powershell
+$signer = "$env:ANDROID_HOME/build-tools/35.0.0/apksigner.bat"
+Get-FileHash .\ArmorPad5Wallpaper-v0.3-unsigned.apk -Algorithm SHA256
+& $signer sign --ks "D:/private/center.p12" --ks-key-alias center --v4-signing-enabled false --out ArmorPad5Wallpaper.apk ArmorPad5Wallpaper-v0.3-unsigned.apk
+& $signer verify --verbose --print-certs ArmorPad5Wallpaper.apk
+```
+
+4. Confirm the signer certificate SHA-256 is `ab8abc1b3dc855c8591735f57a845467575e2cd86bc9ab479f8c530be47ab2fd`. Attach `ArmorPad5Wallpaper.apk` to the draft and publish. Never upload the keystore, password, or unsigned artifact as a release asset.
+
+### Build after creating a release
+
+To start the build from GitHub's release form, publish as a **prerelease**. Download and sign the resulting Actions artifact as above, add the signed file, and promote the release to stable. This keeps the previous signed version available while the new build is being prepared.
+
+[Attach signed APK](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/actions/workflows/release-apk.yml) verifies the package, version, certificate and attachment on publication or promotion. If only a signed versioned APK is supplied, it adds a copy under the stable name. It waits for local signing if no signed build is available. Run it manually with the release tag after adding an APK to an existing release. It never overwrites a conflicting attachment.
+
+### Version rules
+
+Use increasing tags such as `v0.3`, `v0.3.1`, and `v1.0`. The app displays the version without the leading `v`. The Android version code is twice `major × 1000000 + minor × 1000 + patch`, with a missing patch treated as zero. A hyphenated prerelease uses one less than the corresponding stable code. Use a new numeric version for each distinct update. For instance, `v0.3` and `v0.3.0` produce the same code. For a prerelease that will be promoted without rebuilding, use the final tag and GitHub's prerelease checkbox.
 
 ## How the app centers the image
 

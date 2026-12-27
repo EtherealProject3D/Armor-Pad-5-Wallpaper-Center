@@ -1,0 +1,86 @@
+name: Build unsigned APK
+
+on:
+  release:
+    types: [published]
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version for the selected source ref (for example v0.3 or v1.2.3)'
+        type: string
+        required: true
+
+# The APK is a build artifact only. This workflow has no release write access.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      VERSION: ${{ github.event.release.tag_name || inputs.version || github.ref_name }}
+    steps:
+      - name: Check out the exact source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Prepare Android 15 build tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f "$ANDROID_HOME/platforms/android-35/android.jar" || ! -x "$ANDROID_HOME/build-tools/35.0.0/aapt2" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          fi
+          curl -fsSL --retry 3 https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.7.18/r8-8.7.18.jar -o "$RUNNER_TEMP/r8.jar"
+          echo "58366f77067207c39a17d469de7b05701d2877212a9c55201bcb0af43e59e903  $RUNNER_TEMP/r8.jar" | sha256sum --check
+
+      - name: Compile and verify package and version
+        shell: pwsh
+        run: |
+          if (!$env:VERSION) { throw 'A release version is required' }
+          $params = @{
+              PlatformJar = "$env:ANDROID_HOME/platforms/android-35/android.jar"
+              BuildTools = "$env:ANDROID_HOME/build-tools/35.0.0"
+              R8Jar = "$env:RUNNER_TEMP/r8.jar"
+              VersionTag = $env:VERSION
+          }
+          ./build.ps1 @params
+
+      - name: Check alignment and record SHA-256
+        id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="build/ArmorPad5Wallpaper-v${VERSION#v}-unsigned.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -p 4 "$apk"
+          echo "path=$apk" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$apk" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - name: Save the unsigned APK for local signing
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.check.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Show download and signing instructions
+        shell: bash
+        env:
+          DOWNLOAD: ${{ steps.upload.outputs.artifact-url }}
+          DIGEST: ${{ steps.check.outputs.sha256 }}
+        run: |
+          {
+            echo "### [Download the unsigned APK for $VERSION]($DOWNLOAD)"
+            echo "Source commit: $GITHUB_SHA"
+            echo
+            printf 'SHA-256: `%s`\n' "$DIGEST"
+            echo
+            echo "Sign locally before installation. [Signing and release instructions]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/BUILDING.md#release-downloads)"
+          } >> "$GITHUB_STEP_SUMMARY"

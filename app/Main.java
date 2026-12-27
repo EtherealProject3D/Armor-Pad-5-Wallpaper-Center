@@ -147,8 +147,14 @@ public final class Main extends Activity {
         }
     }
     void about(){
+        String version;
+        try {
+            version=getPackageManager().getPackageInfo(getPackageName(),0).versionName;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            version="unknown";
+        }
         new AlertDialog.Builder(this).setTitle("Armor Pad 5 Wallpaper")
-            .setMessage("Choose a still image or use the included mountain scene. Both previews share a center point. Wide and tall photos are cropped to a square first.\n\nAndroid keeps your wallpaper when you close this app. Choosing a wallpaper in another app can replace both crops.\n\nVersion 0.2  ·  Armor Pad 5 Pro\nAndroid 15  ·  GQ8000BF3_NEEA_V13")
+            .setMessage("Choose a still image or use the included mountain scene. Both previews share a center point. Wide and tall photos are cropped to a square first.\n\nAndroid keeps your wallpaper when you close this app. Choosing a wallpaper in another app can replace both crops.\n\nVersion "+version+"  ·  Armor Pad 5 Pro\nAndroid 15  ·  GQ8000BF3_NEEA_V13")
             .setPositiveButton("OK",null).show();
     }
     void message(String msg,boolean fail){

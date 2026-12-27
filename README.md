@@ -50,6 +50,6 @@ The app requests only `android.permission.SET_WALLPAPER`. Android’s document p
 
 We verified the v0.2 in-place update and both layouts on an Armor Pad 5 Pro. The screenshots above came from that tablet. The unchanged crop code was tested in v0.1 using a 1920 × 1920 PNG on **Both screens**. The wallpaper stayed centered in portrait and landscape after the app stopped. Separate home and lock changes, non-square images, and persistence across a reboot still need device testing.
 
-See [Building the app](BUILDING.md) for the Windows build steps and crop coordinates. The [release workflow](BUILDING.md#release-downloads) attaches the signed APK under the same filename for every version.
+GitHub Actions produces an unsigned APK for maintainers. For installation, use the signed APK linked at the top of this page. See [Building the app](BUILDING.md) for local build steps and crop coordinates, or [Release downloads](BUILDING.md#release-downloads) for the signing and publishing process.
 
 When [reporting a problem](https://github.com/EtherealProject3D/Armor-Pad-5-Wallpaper-Center/issues), include your build number, launcher, image dimensions, and screen selection. Please omit device serial numbers and private images.
